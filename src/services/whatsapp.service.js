@@ -1,68 +1,124 @@
 const axios = require("axios");
-const metaConfig = require("../config/meta.config");
-const whatsappConstants = require("../constants/whatsapp.constants");
 
 class WhatsAppService {
-  async sendTemplateMessage(recipient) {
-    try {
-      const url = `https://graph.facebook.com/${metaConfig.apiVersion}/${metaConfig.phoneNumberId}/messages`;
+  /**
+   * Process incoming webhook message
+   */
+  async processIncomingMessage(message) {
+    switch (message.type) {
+      case "text":
+        await this.handleTextMessage(message);
+        break;
 
-      const payload = {
-        messaging_product: whatsappConstants.PRODUCT,
+      default:
+        console.log(`Unsupported message type: ${message.type}`);
+    }
+  }
 
-        to: recipient,
+  /**
+   * Handle incoming text message
+   */
+  async handleTextMessage(message) {
+    console.log("\n========== TEXT MESSAGE ==========");
 
-        type: whatsappConstants.MESSAGE_TYPES.TEMPLATE,
+    console.log("From      :", message.from);
+    console.log("Message   :", message.text?.body);
+    console.log("Type      :", message.type);
+    console.log("Message ID:", message.id);
+    console.log("Timestamp :", message.timestamp);
 
-        template: {
-          name: whatsappConstants.TEMPLATE_NAMES.ORDER_CONFIRMATION,
+    console.log("==================================\n");
 
-          language: {
-            code: "en_US",
-          },
+    // Auto Reply later
+    // await this.sendTextMessage(message.from, "Thank you for contacting ChashBash.");
+  }
 
-          components: [
-            {
-              type: "body",
+  /**
+   * Send normal text message
+   */
+  async sendTextMessage(phoneNumber, message) {
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: phoneNumber,
+      type: "text",
+      text: {
+        body: message,
+      },
+    };
 
-              parameters: [
-                {
-                  type: "text",
+    return this.sendRequest(payload);
+  }
 
-                  text: "John Doe",
-                },
-
-                {
-                  type: "text",
-
-                  text: "123456",
-                },
-
-                {
-                  type: "text",
-
-                  text: "Jul 9, 2026",
-                },
-              ],
-            },
-          ],
+  /**
+   * Send WhatsApp Template Message
+   */
+  async sendTemplateMessage(
+    phoneNumber,
+    templateName,
+    languageCode = "en",
+    parameters = [],
+  ) {
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: phoneNumber,
+      type: "template",
+      template: {
+        name: templateName,
+        language: {
+          code: languageCode,
         },
-      };
-      console.log("API Version:", metaConfig.apiVersion);
-      console.log("Phone Number ID:", metaConfig.phoneNumberId);
-      console.log("Access Token Exists:", !!metaConfig.accessToken);
+      },
+    };
+
+    // Template variables
+    if (parameters.length > 0) {
+      payload.template.components = [
+        {
+          type: "body",
+          parameters: parameters.map((value) => ({
+            type: "text",
+            text: value,
+          })),
+        },
+      ];
+    }
+
+    return this.sendRequest(payload);
+  }
+
+  /**
+   * Common Meta API request method
+   * Every outgoing message will use this method.
+   */
+  async sendRequest(payload) {
+    try {
+      const url = `https://graph.facebook.com/${process.env.META_API_VERSION}/${process.env.PHONE_NUMBER_ID}/messages`;
+
       const response = await axios.post(url, payload, {
         headers: {
-          Authorization: `Bearer ${metaConfig.accessToken}`,
+          Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
           "Content-Type": "application/json",
         },
       });
 
+      console.log("==================================");
+      console.log("Message Sent Successfully");
+      console.log("Message ID:", response.data.messages?.[0]?.id);
+      console.log("==================================");
+
       return response.data;
     } catch (error) {
-      console.log("Meta Error Response:");
+      console.error("\n========== META API ERROR ==========");
 
-      console.log(error.response?.data);
+      if (error.response) {
+        console.error(JSON.stringify(error.response.data, null, 2));
+      } else {
+        console.error(error.message);
+      }
+
+      console.error("====================================\n");
 
       throw error;
     }
