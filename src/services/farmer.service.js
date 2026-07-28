@@ -1,39 +1,6 @@
-const getFarmers = async (filters = {}) => {
-  const farmers = [
-    {
-      id: "F001",
-      name: "Rahul Das",
-      phone: "919876543210",
-      state_id: "WB",
-      district_id: "KOL",
-      subdivision_id: "B1",
-    },
-    {
-      id: "F002",
-      name: "Suman Roy",
-      phone: "919812345678",
-      state_id: "WB",
-      district_id: "HWH",
-      subdivision_id: "B2",
-    },
-    {
-      id: "F003",
-      name: "Amit Das",
-      phone: "919845612378",
-      state_id: "OD",
-      district_id: "BBS",
-      subdivision_id: "B3",
-    },
-    {
-      id: "F004",
-      name: "Rakesh Roy",
-      phone: "919888888888",
-      state_id: "WB",
-      district_id: "KOL",
-      subdivision_id: "B1",
-    },
-  ];
+const farmers = require("../data/farmers");
 
+const getFarmers = async (filters = {}) => {
   let result = [...farmers];
 
   if (filters.state_id) {
@@ -56,41 +23,6 @@ const getFarmers = async (filters = {}) => {
 };
 
 const getFarmersByIds = async (farmerIds = []) => {
-  const farmers = [
-    {
-      id: "F001",
-      name: "Rahul Das",
-      phone: "919876543210",
-      state_id: "WB",
-      district_id: "KOL",
-      subdivision_id: "B1",
-    },
-    {
-      id: "F002",
-      name: "Suman Roy",
-      phone: "919812345678",
-      state_id: "WB",
-      district_id: "HWH",
-      subdivision_id: "B2",
-    },
-    {
-      id: "F003",
-      name: "Amit Das",
-      phone: "919845612378",
-      state_id: "OD",
-      district_id: "BBS",
-      subdivision_id: "B3",
-    },
-    {
-      id: "F004",
-      name: "Rakesh Roy",
-      phone: "919888888888",
-      state_id: "WB",
-      district_id: "KOL",
-      subdivision_id: "B1",
-    },
-  ];
-
   return farmers.filter((farmer) => farmerIds.includes(farmer.id));
 };
 

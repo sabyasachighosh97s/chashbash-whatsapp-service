@@ -95,7 +95,12 @@ class WhatsAppService {
   async sendRequest(payload) {
     try {
       const url = `https://graph.facebook.com/${process.env.META_API_VERSION}/${process.env.PHONE_NUMBER_ID}/messages`;
-
+      console.log("========== REQUEST ==========");
+      console.log(JSON.stringify(payload, null, 2));
+      console.log("=============================");
+      console.log("URL:", url);
+      console.log("PHONE_NUMBER_ID:", process.env.PHONE_NUMBER_ID);
+      console.log("META_API_VERSION:", process.env.META_API_VERSION);
       const response = await axios.post(url, payload, {
         headers: {
           Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
