@@ -1,4 +1,5 @@
 const axios = require("axios");
+const META_CONFIG = require("../config/meta.config");
 
 class WhatsAppService {
   /**
@@ -89,21 +90,117 @@ class WhatsAppService {
   }
 
   /**
+   * Send WhatsApp Image Message
+   */
+  async sendImageMessage(phoneNumber, imageUrl, caption = "") {
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: phoneNumber,
+      type: "image",
+      image: {
+        link: imageUrl,
+      },
+    };
+
+    if (caption) {
+      payload.image.caption = caption;
+    }
+
+    return this.sendRequest(payload);
+  }
+
+  /**
+   * Send WhatsApp Document Message
+   */
+  async sendDocumentMessage(
+    phoneNumber,
+    documentUrl,
+    filename = "",
+    caption = "",
+  ) {
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: phoneNumber,
+      type: "document",
+      document: {
+        link: documentUrl,
+      },
+    };
+
+    if (filename) {
+      payload.document.filename = filename;
+    }
+
+    if (caption) {
+      payload.document.caption = caption;
+    }
+
+    return this.sendRequest(payload);
+  }
+
+  /**
+   * Universal Message Dispatcher
+   * Decides which WhatsApp message method to use.
+   */
+  async sendMessage(options) {
+    const {
+      type,
+      phone,
+      message,
+      templateName,
+      languageCode = "en_US",
+      parameters = [],
+      imageUrl,
+      documentUrl,
+      caption,
+      filename,
+    } = options;
+
+    switch (type) {
+      case "TEXT":
+        return this.sendTextMessage(phone, message);
+
+      case "TEMPLATE":
+        return this.sendTemplateMessage(
+          phone,
+          templateName,
+          languageCode,
+          parameters,
+        );
+
+      case "IMAGE":
+        return this.sendImageMessage(phone, imageUrl, caption);
+
+      case "DOCUMENT":
+        return this.sendDocumentMessage(phone, documentUrl, filename, caption);
+
+      default:
+        throw new Error(`Unsupported message type: ${type}`);
+    }
+  }
+  /**
    * Common Meta API request method
    * Every outgoing message will use this method.
    */
   async sendRequest(payload) {
     try {
-      const url = `https://graph.facebook.com/${process.env.META_API_VERSION}/${process.env.PHONE_NUMBER_ID}/messages`;
+      const url = `https://graph.facebook.com/${META_CONFIG.API_VERSION}/${META_CONFIG.PHONE_NUMBER_ID}/messages`;
       console.log("========== REQUEST ==========");
       console.log(JSON.stringify(payload, null, 2));
       console.log("=============================");
       console.log("URL:", url);
-      console.log("PHONE_NUMBER_ID:", process.env.PHONE_NUMBER_ID);
-      console.log("META_API_VERSION:", process.env.META_API_VERSION);
+      console.log("PHONE_NUMBER_ID:", META_CONFIG.PHONE_NUMBER_ID);
+      console.log("PHONE_NUMBER_ID =", process.env.PHONE_NUMBER_ID);
+      console.log(
+        "TOKEN =",
+        process.env.WHATSAPP_ACCESS_TOKEN.substring(0, 20),
+      );
+      console.log("META_API_VERSION:", META_CONFIG.API_VERSION);
       const response = await axios.post(url, payload, {
         headers: {
-          Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
+          Authorization: `Bearer ${META_CONFIG.ACCESS_TOKEN}`,
           "Content-Type": "application/json",
         },
       });

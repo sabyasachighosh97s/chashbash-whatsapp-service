@@ -8,9 +8,18 @@ class BroadcastService {
     state_id,
     district_id,
     subdivision_id,
+
+    message_type = "TEMPLATE",
+
+    message,
+
     template_name,
     language_code = "en_US",
     parameters = [],
+
+    media_url,
+    caption,
+    filename,
   }) {
     const farmers = await farmerService.getFarmersForBroadcast({
       selection_type,
@@ -27,12 +36,38 @@ class BroadcastService {
 
     for (const farmer of farmers) {
       try {
-        const response = await whatsappService.sendTemplateMessage(
-          farmer.phone,
-          template_name,
-          language_code,
-          parameters,
-        );
+        const options = {
+          type: message_type,
+          phone: farmer.phone,
+        };
+
+        switch (message_type) {
+          case "TEXT":
+            options.message = message;
+            break;
+
+          case "TEMPLATE":
+            options.templateName = template_name;
+            options.languageCode = language_code;
+            options.parameters = parameters;
+            break;
+
+          case "IMAGE":
+            options.imageUrl = media_url;
+            options.caption = caption;
+            break;
+
+          case "DOCUMENT":
+            options.documentUrl = media_url;
+            options.filename = filename;
+            options.caption = caption;
+            break;
+
+          default:
+            throw new Error(`Unsupported message type: ${message_type}`);
+        }
+
+        const response = await whatsappService.sendMessage(options);
 
         success++;
 

@@ -5,7 +5,12 @@ const validateBroadcastRequest = (req) => {
     state_id,
     district_id,
     subdivision_id,
+
+    message_type = "TEMPLATE",
+
     template_name,
+    message,
+    media_url,
   } = req.body;
 
   if (!selection_type) {
@@ -24,8 +29,36 @@ const validateBroadcastRequest = (req) => {
     return "Invalid selection_type.";
   }
 
-  if (!template_name) {
-    return "template_name is required.";
+  const validMessageTypes = ["TEXT", "TEMPLATE", "IMAGE", "DOCUMENT"];
+
+  if (!validMessageTypes.includes(message_type)) {
+    return "Invalid message_type.";
+  }
+
+  switch (message_type) {
+    case "TEXT":
+      if (!message) {
+        return "message is required for TEXT.";
+      }
+      break;
+
+    case "TEMPLATE":
+      if (!template_name) {
+        return "template_name is required for TEMPLATE.";
+      }
+      break;
+
+    case "IMAGE":
+      if (!media_url) {
+        return "media_url is required for IMAGE.";
+      }
+      break;
+
+    case "DOCUMENT":
+      if (!media_url) {
+        return "media_url is required for DOCUMENT.";
+      }
+      break;
   }
 
   switch (selection_type) {

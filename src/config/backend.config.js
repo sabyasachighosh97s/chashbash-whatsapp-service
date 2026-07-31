@@ -1,9 +1,13 @@
+const env = require("./env.config");
+
 const BACKEND_CONFIG = {
-  BASE_URL: "http://134.209.155.11:5000",
+  BASE_URL: env.BASE_URL,
 
   LOCATIONS: {
     STATES: "/api/v1/locations/states",
+
     DISTRICTS: "/api/v1/locations/districts",
+
     SUBDIVISIONS: "/api/v1/locations/subdivisions",
   },
 

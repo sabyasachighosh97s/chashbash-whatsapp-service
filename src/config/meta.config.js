@@ -1,7 +1,15 @@
-require("dotenv").config();
+const env = require("./env.config");
 
-module.exports = {
-  apiVersion: process.env.META_API_VERSION,
-  accessToken: process.env.WHATSAPP_ACCESS_TOKEN,
-  phoneNumberId: process.env.PHONE_NUMBER_ID,
+const META_CONFIG = {
+  API_VERSION: env.META.VERSION,
+
+  ACCESS_TOKEN: env.META.TOKEN,
+
+  PHONE_NUMBER_ID: env.META.PHONE_NUMBER_ID,
+
+  VERIFY_TOKEN: env.META.VERIFY_TOKEN,
+
+  BUSINESS_ACCOUNT_ID: env.META.BUSINESS_ACCOUNT_ID,
 };
+
+module.exports = META_CONFIG;
