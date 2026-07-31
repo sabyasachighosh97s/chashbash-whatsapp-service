@@ -12,7 +12,7 @@ const BACKEND_CONFIG = {
   },
 
   FARMERS: {
-    LIST: "/api/v1/farmers",
+    LIST: "/api/v1/users",
   },
 };
 

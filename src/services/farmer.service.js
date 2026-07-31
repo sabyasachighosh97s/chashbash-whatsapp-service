@@ -1,8 +1,33 @@
-const farmers = require("../data/farmers");
+const backendAPI = require("../integrations/backend.api");
 
+/**
+ * Get farmers from Backend API
+ */
 const getFarmers = async (filters = {}) => {
-  let result = [...farmers];
+  const response = await backendAPI.getFarmers({
+    search: "",
+    sort_order: "desc",
+    page: 1,
+    page_size: 10,
+  });
 
+  let result = response.items || [];
+
+  // Normalize response
+  result = result.map((farmer) => {
+    const mobile = String(farmer.mobile || "").trim();
+
+    return {
+      id: farmer.id,
+      name: farmer.name,
+      phone: mobile.startsWith("91") ? mobile : `91${mobile}`,
+      state_id: farmer.state_id,
+      district_id: farmer.district_id,
+      subdivision_id: farmer.subdivision_id,
+    };
+  });
+
+  // Apply filters
   if (filters.state_id) {
     result = result.filter((farmer) => farmer.state_id === filters.state_id);
   }
@@ -19,13 +44,30 @@ const getFarmers = async (filters = {}) => {
     );
   }
 
+  console.log(
+    "Fetched Farmers:",
+    result.map((f) => ({
+      id: f.id,
+      name: f.name,
+      phone: f.phone,
+    })),
+  );
+
   return result;
 };
 
+/**
+ * Get selected farmers
+ */
 const getFarmersByIds = async (farmerIds = []) => {
+  const farmers = await getFarmers();
+
   return farmers.filter((farmer) => farmerIds.includes(farmer.id));
 };
 
+/**
+ * Get farmers based on selection type
+ */
 const getFarmersForBroadcast = async ({
   selection_type,
   farmer_ids = [],
