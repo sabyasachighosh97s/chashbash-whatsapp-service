@@ -17,17 +17,38 @@ class BroadcastService {
     language_code = "en_US",
     parameters = [],
 
+    // ===========================
+    // TEST MODE
+    // ===========================
+    test_mode = false,
+    test_numbers = [],
+
     media_url,
     caption,
     filename,
   }) {
-    const farmers = await farmerService.getFarmersForBroadcast({
-      selection_type,
-      farmer_ids,
-      state_id,
-      district_id,
-      subdivision_id,
-    });
+    let farmers = [];
+
+    // ====================================
+    // TEST MODE
+    // ====================================
+    if (test_mode) {
+      farmers = test_numbers
+        .filter((phone) => phone && phone.trim() !== "")
+        .map((phone, index) => ({
+          id: `TEST_${index + 1}`,
+          name: `Test Number ${index + 1}`,
+          phone: phone.trim(),
+        }));
+    } else {
+      farmers = await farmerService.getFarmersForBroadcast({
+        selection_type,
+        farmer_ids,
+        state_id,
+        district_id,
+        subdivision_id,
+      });
+    }
 
     let success = 0;
     let failed = 0;
@@ -93,6 +114,7 @@ class BroadcastService {
 
     return {
       selection_type,
+      test_mode,
       total: farmers.length,
       success,
       failed,

@@ -44,15 +44,6 @@ const getFarmers = async (filters = {}) => {
     );
   }
 
-  console.log(
-    "Fetched Farmers:",
-    result.map((f) => ({
-      id: f.id,
-      name: f.name,
-      phone: f.phone,
-    })),
-  );
-
   return result;
 };
 

@@ -52,6 +52,50 @@ class WhatsAppService {
   }
 
   /**
+   * Send Registration Success WhatsApp Message
+   */
+  async sendRegistrationSuccessMessage(phoneNumber, farmerName) {
+    const normalizedPhone = String(phoneNumber || "").trim();
+
+    if (!normalizedPhone) {
+      throw new Error("Farmer phone number is required.");
+    }
+
+    if (!farmerName) {
+      throw new Error("Farmer name is required.");
+    }
+
+    // Add India country code if it is not already present
+    const formattedPhone = normalizedPhone.startsWith("91")
+      ? normalizedPhone
+      : `91${normalizedPhone}`;
+
+    console.log("Registration WhatsApp Request");
+    console.log("Farmer Name:", farmerName);
+    console.log("Phone:", formattedPhone);
+
+    /*
+     * IMPORTANT:
+     * Currently parameters are kept empty because we have not
+     * confirmed whether chashbash_welcome contains {{1}} variable.
+     */
+    // return this.sendTemplateMessage(
+    //   formattedPhone,
+    //   "chashbash_welcome",
+    //   "bn",
+    //   [],
+    // );
+
+
+    return this.sendTemplateMessage(
+  formattedPhone,
+  "chashbash_registration_success",
+  "bn",
+  [farmerName],
+);
+  }
+
+  /**
    * Send WhatsApp Template Message
    */
   async sendTemplateMessage(
@@ -187,24 +231,14 @@ class WhatsAppService {
   async sendRequest(payload) {
     try {
       const url = `https://graph.facebook.com/${META_CONFIG.API_VERSION}/${META_CONFIG.PHONE_NUMBER_ID}/messages`;
-      console.log("========== REQUEST ==========");
-      console.log(JSON.stringify(payload, null, 2));
-      console.log("=============================");
-      console.log("URL:", url);
-      console.log("PHONE_NUMBER_ID:", META_CONFIG.PHONE_NUMBER_ID);
-      console.log("PHONE_NUMBER_ID =", process.env.PHONE_NUMBER_ID);
-      console.log(
-        "TOKEN =",
-        process.env.WHATSAPP_ACCESS_TOKEN.substring(0, 20),
-      );
-      console.log("META_API_VERSION:", META_CONFIG.API_VERSION);
+
       const response = await axios.post(url, payload, {
         headers: {
           Authorization: `Bearer ${META_CONFIG.ACCESS_TOKEN}`,
           "Content-Type": "application/json",
         },
       });
-
+      console.log("payload", payload);
       console.log("==================================");
       console.log("Message Sent Successfully");
       console.log("Message ID:", response.data.messages?.[0]?.id);

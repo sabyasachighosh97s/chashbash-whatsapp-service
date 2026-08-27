@@ -8,4 +8,9 @@ router.post("/send", whatsappController.send);
 
 router.post("/broadcast", whatsappController.broadcast);
 
+router.post(
+  "/registration-success",
+  whatsappController.registrationSuccess.bind(whatsappController),
+);
+
 module.exports = router;
